@@ -1,0 +1,13 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# OS files
+.DS_Store
+
+# Binaries
+lib
+img
+
