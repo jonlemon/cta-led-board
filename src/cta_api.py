@@ -1,6 +1,7 @@
 from settings import config
 from datetime import datetime
 import requests
+import logging
 import sys
 
 
@@ -36,7 +37,7 @@ class CtaApi:
             response.raise_for_status()
             train_data = response.json()
         
-            print('Received Response from CTA API...') 
+#            print('Received Response from CTA API...') 
           
             trains = train_data.get("ctatt", {}).get("eta", [])
  
@@ -47,7 +48,7 @@ class CtaApi:
  
         except RuntimeError:
             if retry_attempt < config['cta_api_retries']:
-                print('Failed to connect to CTA API. Reattempting...')
+                logging.error('Failed to connect to CTA API. Reattempting...')
                 # Recursion for retry logic because I don't care about your stack
                 return CTAApi._fetch_train_times(station_code, retry_attempt + 1)
             else:
