@@ -11,3 +11,5 @@ venv/
 lib
 img
 
+# Configs
+config.toml
