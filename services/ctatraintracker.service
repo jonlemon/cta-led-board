@@ -1,0 +1,15 @@
+[Unit]
+Description=CTA Train Tracker RGB LED Matrix Display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/ctatraintracker
+ExecStart=/usr/bin/python3 -u /opt/ctatraintracker/main.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
