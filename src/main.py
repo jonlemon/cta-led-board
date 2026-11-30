@@ -3,6 +3,7 @@ import time
 from settings import config, create_matrix
 from display import TrainBoardDisplay
 from cta_api import CtaApi 
+from startup import play_startup_sequence
 
 
 logging.basicConfig(
@@ -20,6 +21,9 @@ def main():
 
     station_id = "12345"  # Or config["cta"]["map_id"]
     poll_interval = 30
+
+
+    play_startup_sequence(matrix, image_path="img/cta.ppm")
 
     try:
         while True:

@@ -1,0 +1,62 @@
+import time
+from PIL import Image, ImageDraw
+from rgbmatrix import RGBMatrix, RGBMatrixOptions
+
+def play_startup_sequence(matrix, image_path="img/cta.ppm", bg_color=(77, 166, 255)):
+    width, height = matrix.width, matrix.height  # 64 x 32
+    canvas = matrix.CreateFrameCanvas()
+
+    # Load and fit cta.ppm to the 64x32 matrix
+    logo = Image.open(image_path).convert("RGB")
+    if logo.size != (width, height):
+        logo = logo.resize((width, height), Image.Resampling.NEAREST)
+
+    solid_bg = Image.new("RGB", (width, height), bg_color)
+    black_bg = Image.new("RGB", (width, height), (0, 0, 0))
+
+    # 1. Hold solid (77, 166, 255) for 3 seconds
+    canvas.SetImage(solid_bg)
+    canvas = matrix.SwapOnVSync(canvas)
+    time.sleep(3.0)
+
+    # 2. Fade from (77, 166, 255) into cta.ppm (~1 second at 30 FPS)
+    fade_in_steps = 30
+    for step in range(1, fade_in_steps + 1):
+        alpha = step / fade_in_steps
+        blended = Image.blend(solid_bg, logo, alpha)
+        canvas.SetImage(blended)
+        canvas = matrix.SwapOnVSync(canvas)
+        time.sleep(1.0 / 30)
+
+    # 3. Hold cta.ppm for 15 seconds
+    canvas.SetImage(logo)
+    canvas = matrix.SwapOnVSync(canvas)
+    time.sleep(3.0)
+
+    # 4. Left-to-right gradient fade to black (~1.2 seconds)
+    wipe_width = 16  # Width of the soft gradient edge in pixels
+    total_travel = width + wipe_width
+    for edge_x in range(0, total_travel + 1, 2):
+        # Build a grayscale mask: 0 = black (wiped), 255 = original logo
+        mask = Image.new("L", (width, height), 255)
+        draw = ImageDraw.Draw(mask)
+
+        # Everything to the left of the gradient zone is fully black
+        if edge_x - wipe_width > 0:
+            draw.rectangle([0, 0, edge_x - wipe_width, height], fill=0)
+
+        # Draw the soft gradient ramp across wipe_width pixels
+        for offset in range(wipe_width):
+            px = (edge_x - wipe_width) + offset
+            if 0 <= px < width:
+                alpha_val = int((offset / wipe_width) * 255)
+                draw.line([(px, 0), (px, height)], fill=alpha_val)
+
+        wiped_frame = Image.composite(logo, black_bg, mask)
+        canvas.SetImage(wiped_frame)
+        canvas = matrix.SwapOnVSync(canvas)
+        time.sleep(0.03)
+
+    # Ensure screen is completely clear before train arrivals start
+    canvas.Clear()
+    matrix.SwapOnVSync(canvas)
