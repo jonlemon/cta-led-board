@@ -44,7 +44,7 @@ def gradient_wipe(matrix, canvas, start_img, end_img, wipe_width=16, step=3, del
     return canvas
 
 
-def play_startup_sequence(matrix, image_path="cta.ppm"):
+def play_startup_sequence(matrix, image_path="cta.ppm", hold_duration: int = 3):
     width, height = matrix.width, matrix.height  # 64 x 32
     canvas = matrix.CreateFrameCanvas()
 
@@ -61,7 +61,7 @@ def play_startup_sequence(matrix, image_path="cta.ppm"):
     # 2. Hold cta.ppm for 3 seconds
     canvas.SetImage(logo)
     canvas = matrix.SwapOnVSync(canvas)
-    time.sleep(3.0)
+    time.sleep(hold_duration)
 
     # 3. Fast left-to-right gradient wipe from cta.ppm back to black (~0.6s)
     canvas = gradient_wipe(matrix, canvas, logo, black_bg)

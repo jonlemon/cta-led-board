@@ -43,6 +43,7 @@ class TrainBoardDisplay:
         self.header_y = 7
         self.row_y = [15, 23, 31]
 
+
     def _get_route_color(self, route: str) -> graphics.Color:
         r, g, b = ROUTE_COLORS.get(route, (80, 80, 80))
         return graphics.Color(r, g, b)

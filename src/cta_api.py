@@ -17,14 +17,15 @@ class CtaApi:
         try:
             API_URL = config["cta"]["api_url"]
             API_KEY = config["cta"]["api_key"]
-            STP_ID = config["cta"]["stp_id"]
-            MAP_ID = config["cta"]["map_id"]
+            #STP_ID = config["cta"]["stp_id"]
+            #MAP_ID = config["cta"]["map_id"]
             ID_TYPE = config["cta"]["id_type"]
            
             if ID_TYPE == "stpid":
-                 ID = STP_ID
+                 ID = config["cta"]["stp_id"]
+                 
             else:
-                 ID = MAP_ID
+                 ID = config["cta"]["map_id"]
  
             params={
                       "key": API_KEY,
